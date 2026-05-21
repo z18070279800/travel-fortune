@@ -1,0 +1,17 @@
+{
+  "name": "出行运势 · 每日黄历",
+  "short_name": "出行运势",
+  "description": "每日黄历运势，仅供娱乐参考。黄历推算、易经卦象、风水命理、民间智慧。",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f3eb",
+  "theme_color": "#f7f3eb",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>",
+      "sizes": "100x100",
+      "type": "image/svg+xml"
+    }
+  ]
+}

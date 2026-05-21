@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>出行运势 · 每日黄历</title>
+<meta name="description" content="每日黄历运势，仅供娱乐参考。黄历推算、易经卦象、风水命理、民间智慧。">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f7f3eb">
+<style>
+:root{
+  --bg:#f7f3eb;--card:#fffef9;--text:#2c1810;--sub:#8b7355;
+  --gold:#b8860b;--gold2:#d4a843;--red:#c41e3a;--red2:#9b1b30;
+  --ink:#2c1810;--jade:#5b8c5a;--border:#e0d5c1;
+  --shadow:0 2px 12px rgba(0,0,0,0.06);--radius:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:"PingFang SC","Noto Serif SC","STSong","SimSun",serif;
+  background:var(--bg);
+  background-image:radial-gradient(ellipse at 50% 0%,rgba(184,134,11,0.05) 0%,transparent 60%);
+  color:var(--text);min-height:100vh;padding:8px;max-width:520px;margin:0 auto;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* Header */
+.header{text-align:center;padding:20px 0 12px}
+.header .app{font-size:28px;font-weight:900;letter-spacing:5px;color:var(--ink)}
+.header .sub{font-size:11px;color:var(--sub);letter-spacing:2px;margin-top:2px}
+.header .drow{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--sub);flex-wrap:wrap}
+.header .lunar{color:var(--red);font-weight:700;font-size:13px}
+.ganzhi{display:flex;justify-content:center;gap:4px;margin-top:3px;font-size:11px;flex-wrap:wrap}
+.ganzhi span{background:rgba(184,134,11,0.1);padding:2px 7px;border-radius:3px;color:var(--gold);font-weight:600}
+
+/* Birth */
+.birth-row{display:flex;align-items:center;gap:8px;padding:10px 12px;margin:0 0 10px;
+  background:linear-gradient(135deg,#fff9f0,#fef5e7);border:1.5px solid var(--gold2);
+  border-radius:var(--radius);flex-wrap:wrap}
+.birth-row .bicon{font-size:26px}
+.birth-row input[type=month]{flex:1;min-width:120px;padding:8px 12px;border:1.5px solid var(--border);
+  border-radius:8px;font-size:13px;font-family:inherit;background:#fff;outline:none}
+.birth-row input:focus{border-color:var(--gold)}
+.birth-row .bresult{width:100%;font-size:12px;color:var(--red);font-weight:600;text-align:center;padding:4px 0 0;display:none}
+.birth-row .bresult.show{display:block}
+
+/* Tabs */
+.tabs{display:flex;gap:3px;margin-bottom:10px;overflow-x:auto;padding:2px 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:7px 13px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;
+  cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--sub);
+  transition:all .2s;flex-shrink:0}
+.tab.active{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border-color:transparent;box-shadow:0 2px 8px rgba(196,30,58,0.25)}
+.tab:hover:not(.active){border-color:var(--gold);color:var(--gold)}
+
+/* Cards */
+.card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:10px;
+  box-shadow:var(--shadow);border:1px solid var(--border)}
+.card-title{font-size:14px;font-weight:700;margin-bottom:10px;padding-bottom:7px;
+  border-bottom:1px dashed var(--border);display:flex;align-items:center;gap:6px;color:var(--ink)}
+.card-title .icon{font-size:18px}
+
+/* Score */
+.score-row{text-align:center;padding:8px}
+.score-circle{display:inline-flex;align-items:center;justify-content:center;
+  width:80px;height:80px;border-radius:50%;font-size:34px;font-weight:900;color:#fff;margin:6px 0;
+  box-shadow:0 4px 16px rgba(0,0,0,0.2)}
+.s-great{background:linear-gradient(135deg,#c41e3a,#e74c3c)}
+.s-good{background:linear-gradient(135deg,#e67e22,#f39c12)}
+.s-ok{background:linear-gradient(135deg,#5b8c5a,#7ab87a)}
+.s-low{background:linear-gradient(135deg,#8b7355,#a0926b)}
+.s-label{font-size:17px;font-weight:700;margin-top:4px}
+
+/* Hexagram */
+.hex-sym{font-size:42px;letter-spacing:3px;font-family:"SimSun","STSong",serif;color:var(--ink)}
+.hex-name{font-size:20px;font-weight:900;color:var(--red);margin:4px 0}
+.hex-ftag{display:inline-block;padding:2px 12px;border-radius:15px;font-size:11px;font-weight:700;color:#fff}
+.ft-上上{background:#c41e3a}.ft-上吉{background:#e74c3c}.ft-小吉{background:#f0ad4e}
+.ft-中平{background:#5b8c5a}.ft-小凶{background:#8b7355}
+.hex-yao{font-family:"SimSun",monospace;font-size:14px;line-height:1.7;color:var(--gold)}
+.hex-yao .mv{color:var(--red);font-weight:700}
+.hex-mv{border-radius:8px;padding:8px 10px;background:rgba(196,30,58,0.05);font-size:12px;color:var(--red);line-height:1.6;margin-top:6px}
+
+/* Grid cards */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+.mini-card{padding:10px 8px;border-radius:8px;background:rgba(0,0,0,0.015);text-align:center}
+.mini-card .mv{font-size:18px;font-weight:900;color:var(--red)}
+.mini-card .ml{font-size:10px;color:var(--sub);margin-top:2px}
+.mini-card .mc{font-size:12px;color:var(--ink)}
+
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;margin:2px}
+.tag-gold{background:rgba(184,134,11,0.15);color:var(--gold)}
+.tag-red{background:rgba(196,30,58,0.1);color:var(--red)}
+.tag-jade{background:rgba(91,140,90,0.12);color:var(--jade)}
+
+.list-item{padding:5px 0;font-size:12px;border-bottom:1px dotted var(--border);display:flex;justify-content:space-between}
+.list-item:last-child{border-bottom:none}
+.list-item .lk{color:var(--sub)}
+.list-item .lv{font-weight:700;color:var(--ink)}
+
+.dir-box{display:flex;justify-content:space-around;text-align:center;padding:6px 0}
+.dir-box .di{padding:6px 10px;border-radius:8px;background:rgba(0,0,0,0.02)}
+.dir-box .dn{font-size:20px;font-weight:900}
+.dw .dn{color:var(--gold)}.dg .dn{color:var(--jade)}.db .dn{color:var(--red)}
+
+.txt-sm{font-size:12px;color:var(--sub);line-height:1.7}
+.txt-xs{font-size:11px;color:var(--sub)}
+.bold{font-weight:700;color:var(--ink)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:4px;padding:8px 16px;border:none;border-radius:20px;
+  font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:1px;transition:all .2s}
+.btn-red{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 3px 10px rgba(196,30,58,0.25)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;box-shadow:0 3px 10px rgba(184,134,11,0.25)}
+.btn-out{background:#fff;color:var(--gold);border:1.5px solid var(--gold)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(0,0,0,0.15)}
+.btn:active{transform:translateY(0)}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:15px}
+
+/* Weather */
+.wx-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0 8px}
+.wx-icon{font-size:42px}.wx-temp{font-size:42px;font-weight:900;color:var(--ink)}
+.wx-info{font-size:12px;color:var(--sub)}
+.wx-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;border-top:1px dashed var(--border);padding-top:8px}
+.wx-day{text-align:center;padding:4px;border-radius:6px;background:rgba(0,0,0,0.015)}
+.wx-day .wd{font-size:10px;color:var(--sub)}.wx-day .wi{font-size:22px}.wx-day .wt{font-size:12px;font-weight:700}
+
+.search{display:flex;gap:5px;margin-top:6px}
+.search input{flex:1;padding:7px 12px;border:1.5px solid var(--border);border-radius:18px;font-size:12px;font-family:inherit;outline:none}
+.search input:focus{border-color:var(--gold)}
+
+.section-header{font-size:13px;font-weight:700;color:var(--gold);margin:10px 0 8px;padding:6px 12px;
+  background:rgba(184,134,11,0.06);border-radius:6px;border-left:3px solid var(--gold)}
+
+/* Accordion */
+.ac-head{padding:10px 0;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;
+  display:flex;align-items:center;gap:6px;border-bottom:1px dotted var(--border)}
+.ac-head .ar{font-size:10px;color:var(--sub);margin-left:auto;transition:transform .3s}
+.ac-body{padding:8px 0;display:none}
+.ac-body.open{display:block}
+
+.footer{text-align:center;font-size:10px;color:var(--sub);padding:20px 0 12px;opacity:.5}
+.disclaimer-banner{background:linear-gradient(135deg,#fff9e6,#fff3cd);border:1.5px solid #ffc107;border-radius:10px;padding:8px 12px;margin-bottom:10px;text-align:center;font-size:11px;color:#856404;line-height:1.6}
+.disclaimer-banner b{color:#c41e3a}
+.disclaimer-footer{text-align:center;font-size:11px;color:#c41e3a;padding:8px 0 4px;font-weight:700;border-top:1px solid #ffe0e0;margin-top:8px}
+
+.loading{text-align:center;padding:20px;color:var(--sub)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="app">出行运势</div>
+  <div class="sub">黄历 · 易经 · 风水 · 命理 · 占卜</div>
+  <div class="drow"><span id="sDate"></span><span>·</span><span class="lunar" id="lDate"></span></div>
+  <div class="ganzhi"><span id="gzY"></span><span id="gzM"></span><span id="gzD"></span><span>属<span id="ani"></span></span></div>
+</div>
+
+<div class="disclaimer-banner">⚠️ <b>免责声明：</b>本页面内容<b>仅供娱乐参考</b>，不构成任何决策建议。黄历推算、易经卦象、风水命理源于传统文化，请理性看待。</div>
+
+<div class="birth-row">
+  <div class="bicon">🎂</div><span style="font-size:12px;font-weight:700">出生</span>
+  <input type="month" id="birthIn" placeholder="选出生年月" onchange="onBirth()">
+  <button class="btn btn-sm btn-out" onclick="clearBirth()">清除</button>
+  <div class="bresult" id="bRes"></div>
+</div>
+
+<div class="tabs" id="tabBar">
+  <div class="tab active" data-tab="home">🏠 首页</div>
+  <div class="tab" data-tab="destiny">🧮 命理</div>
+  <div class="tab" data-tab="iching">📜 易经</div>
+  <div class="tab" data-tab="fengshui">🏠 风水</div>
+  <div class="tab" data-tab="calendar">📅 择日</div>
+  <div class="tab" data-tab="divination">🔮 占卜</div>
+  <div class="tab" data-tab="folk">💡 民俗</div>
+</div>
+
+<div id="content"></div>
+<div class="disclaimer-footer">⚠️ 本页面内容仅供娱乐参考，不构成任何决策建议</div>
+<div class="footer">每日运势 · 仅供参考 · 心安即是好日子<br>黄历推算 · 易经卦象 · 风水命理 · 民间智慧</div>
+
+<script>
+// ============================================================
+// CORE: Lunar Calendar Engine
+// ============================================================
+var LC=(function(){
+var L=[0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x05ac0,0x0ab60,0x096d5,0x092e0,0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06aa0,0x1a6c4,0x0aae0,0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a4d0,0x0d150,0x0f252,0x0d520];
+var G=["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+var Z=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+var A=["鼠","牛","虎","兔","龙","蛇","马","羊","猴","鸡","狗","猪"];
+function lY(y){var s=0;for(var i=32768;i>8;i>>=1)s+=L[y-1900]&i?30:29;return s+leapD(y)}
+function leapM(y){var m=L[y-1900]&0xf;return m==0xf?0:m}
+function leapD(y){if(leapM(y))return L[y-1900]&0x10000?30:29;return 0}
+function mD(y,m){return L[y-1900]&(0x10000>>m)?30:29}
+function s2l(y,m,d){
+  var b=new Date(1900,0,31),o=Math.floor((new Date(y,m-1,d)-b)/86400000);
+  var ly,t=0;
+  for(ly=1900;ly<2100&&o>0;ly++){t=lY(ly);o-=t}
+  if(o<0){o+=t;ly--}
+  var isL=false,lm,ld;
+  for(lm=1;lm<13&&o>0;lm++){
+    if(leapM(ly)>0&&lm==(leapM(ly)+1)&&!isL){--lm;isL=true;t=leapD(ly)}
+    else{t=mD(ly,lm)}
+    if(isL&&lm==(leapM(ly)+1))isL=false;o-=t;
+  }
+  if(o==0&&leapM(ly)==lm&&isL){isL=false}
+  if(o<0){o+=t;--lm}
+  ld=o+1;
+  var gy=(ly+2697)%60;
+  var days=Math.floor((new Date(y,m-1,d)-new Date(1900,0,1))/86400000);
+  return{
+    lY:ly,lM:lm,lD:ld,isL:isL,
+    yG:G[gy%10]+Z[gy%12],
+    mG:G[(ly*12+lm+13)%10]+Z[((ly*12+lm+13)%12)],
+    dG:G[(days+10)%10]+Z[(days+12)%12],
+    hG:function(h){var ds=Math.floor((new Date(y,m-1,d)-new Date(1900,0,1))/86400000);var hb=Math.floor((h+1)/2);return G[(ds*12+hb+10)%10]+Z[(ds*12+hb+12)%12];},
+    animal:A[(ly-4)%12],
+    gzIdx:(ly+2697)%60,
+    dGzIdx:{g:(days+10)%10,z:(days+12)%12}
+  };
+}
+return{s2l:s2l,G:G,Z:Z,A:A,leapM:leapM};
+})();
+
+// ============================================================
+// CORE: Shared utilities
+// ============================================================
+function sr(s){var x=Math.sin(s)*10000;return x-Math.floor(x)}
+function ds(y,m,d){return y*10000+m*100+d}
+function pick(a,s){return a[Math.floor(sr(s)*a.length)]}
+function picks(a,n,s0){
+  var r=[],u={};
+  for(var i=0;i<n;i++){
+    var idx=Math.floor(sr(s0+i*7+i*i)*a.length),t=0;
+    while(u[idx]&&t<50){idx=(idx+1)%a.length;t++}
+    u[idx]=true;r.push(a[idx]);
+  }
+  return r;
+}
+
+var weekN=["日","一","二","三","四","五","六"];
+var Elements=["金","木","水","火","土"];
+var dirs=["正北","东北","正东","东南","正南","西南","正西","西北"];
+
+// ============================================================
+// MODULE DATA: I Ching 64 Hexagrams (abbreviated)
+// ============================================================
+var H64=[
+{n:"乾为天",s:"☰☰",y:"━━━━━\n━━━━━\n━━━━━\n━━━━━\n━━━━━\n━━━━━",t:"自强不息，万物创始。出行大吉。",f:"上上",k:"天行健，君子以自强不息。"},
+{n:"坤为地",s:"☷☷",y:"━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━",t:"厚德载物，顺势而为。宜守不宜攻。",f:"中平",k:"地势坤，君子以厚德载物。"},
+{n:"水雷屯",s:"☵☳",y:"━ ╌━\n━━━━━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━",t:"万事起头难。坚持必成。",f:"小吉",k:"屯者，物之始生也。"},
+{n:"山水蒙",s:"☶☵",y:"━━━━━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━ ╌━",t:"蒙昧初开。宜请教他人。",f:"中平",k:"蒙以养正，圣功也。"},
+{n:"水天需",s:"☵☰",y:"━ ╌━\n━━━━━\n━ ╌━\n━━━━━\n━━━━━\n━━━━━",t:"等待时机，不可急躁。",f:"小吉",k:"需者，须也。险在前也。"},
+{n:"天水讼",s:"☰☵",y:"━━━━━\n━━━━━\n━━━━━\n━ ╌━\n━━━━━\n━ ╌━",t:"争讼之象。谨防口舌。",f:"小凶",k:"讼，有孚窒惕。中吉终凶。"},
+{n:"地水师",s:"☷☵",y:"━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━ ╌━",t:"师出有名。宜有组织行动。",f:"中平",k:"师，众也。能以众正，可以王矣。"},
+{n:"水地比",s:"☵☷",y:"━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━",t:"亲比之象。宜与人合作。",f:"上吉",k:"比，吉也。比辅也。"},
+{n:"风天小畜",s:"☴☰",y:"━━━━━\n━━━━━\n━ ╌━\n━━━━━\n━━━━━\n━━━━━",t:"小有积蓄。不宜大投资。",f:"小吉",k:"小畜，柔得位而上下应之。"},
+{n:"天泽履",s:"☰☱",y:"━━━━━\n━━━━━\n━━━━━\n━ ╌━\n━━━━━\n━ ╌━",t:"如履虎尾。行事需谨慎。",f:"中平",k:"履虎尾，不咥人。亨。"},
+{n:"地天泰",s:"☷☰",y:"━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━\n━━━━━",t:"天地交泰。万事大吉。",f:"上上",k:"泰，小往大来。天地交而万物通。"},
+{n:"天地否",s:"☰☷",y:"━━━━━\n━━━━━\n━━━━━\n━ ╌━\n━ ╌━\n━ ╌━",t:"天地不交。宜闭门思过。",f:"小凶",k:"否之匪人，不利君子贞。"},
+{n:"天火同人",s:"☰☲",y:"━━━━━\n━━━━━\n━━━━━\n━ ╌━\n━━━━━\n━━━━━",t:"与人同心。出行结伴大吉。",f:"上吉",k:"同人于野，亨。利涉大川。"},
+{n:"火天大有",s:"☲☰",y:"━━━━━\n━ ╌━\n━━━━━\n━━━━━\n━━━━━\n━━━━━",t:"大丰收。财运旺。",f:"上上",k:"大有，柔得尊位，大中而上下应之。"},
+{n:"地山谦",s:"☷☶",y:"━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━ ╌━\n━ ╌━",t:"谦虚受益。宜低调行事。",f:"上吉",k:"谦，亨，君子有终。"},
+{n:"雷地豫",s:"☳☷",y:"━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━",t:"愉悦之象。宜娱乐放松。",f:"上吉",k:"豫，顺以动。天地以顺动。"},
+{n:"泽雷随",s:"☱☳",y:"━ ╌━\n━━━━━\n━━━━━\n━ ╌━\n━ ╌━\n━━━━━",t:"随遇而安。顺其自然。",f:"中平",k:"随，天下随时。随时之义大矣哉。"},
+{n:"山风蛊",s:"☶☴",y:"━━━━━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━\n━ ╌━",t:"蛊惑之象。谨防上当。",f:"小凶",k:"蛊，刚上而柔下。巽而止。"},
+{n:"地泽临",s:"☷☱",y:"━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━",t:"居高临下。宜当机立断。",f:"上吉",k:"临，刚浸而长。说而顺。"},
+{n:"风地观",s:"☴☷",y:"━━━━━\n━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━",t:"观察之象。多看少动。",f:"中平",k:"观，盥而不荐。有孚颙若。"},
+{n:"火雷噬嗑",s:"☲☳",y:"━━━━━\n━ ╌━\n━━━━━\n━ ╌━\n━ ╌━\n━━━━━",t:"咬合之象。宜解决问题。",f:"中平",k:"噬嗑，亨。利用狱。"},
+{n:"山火贲",s:"☶☲",y:"━━━━━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━",t:"装饰之象。宜注重仪表。",f:"小吉",k:"贲，亨。柔来而文刚。"},
+{n:"山地剥",s:"☶☷",y:"━━━━━\n━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━",t:"剥落之象。宜舍弃旧物。",f:"小凶",k:"剥，不利有攸往。"},
+{n:"地雷复",s:"☷☳",y:"━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━",t:"回复之象。否极泰来。",f:"上吉",k:"复，亨。七日来复，天行也。"},
+{n:"天雷无妄",s:"☰☳",y:"━━━━━\n━━━━━\n━━━━━\n━ ╌━\n━ ╌━\n━━━━━",t:"无妄之灾。谨防意外。",f:"小凶",k:"无妄，刚自外来而为主于内。"},
+{n:"山天大畜",s:"☶☰",y:"━━━━━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━\n━━━━━",t:"大积蓄。宜学习充电。",f:"上吉",k:"大畜，刚健笃实辉光。"},
+{n:"山雷颐",s:"☶☳",y:"━━━━━\n━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━",t:"颐养之象。宜保养身体。",f:"中平",k:"颐，贞吉。养正则吉。"},
+{n:"泽风大过",s:"☱☴",y:"━ ╌━\n━━━━━\n━━━━━\n━━━━━\n━━━━━\n━ ╌━",t:"大过之象。宜中庸之道。",f:"小凶",k:"大过，栋桡。利有攸往。"},
+{n:"坎为水",s:"☵☵",y:"━ ╌━\n━━━━━\n━ ╌━\n━ ╌━\n━━━━━\n━ ╌━",t:"重重险阻。避开水险。",f:"小凶",k:"习坎，重险也。水流而不盈。"},
+{n:"离为火",s:"☲☲",y:"━━━━━\n━ ╌━\n━━━━━\n━━━━━\n━ ╌━\n━━━━━",t:"光明之象。出行晴朗。",f:"上吉",k:"离，丽也。日月丽乎天。"},
+{n:"泽山咸",s:"☱☶",y:"━ ╌━\n━━━━━\n━━━━━\n━━━━━\n━ ╌━\n━ ╌━",t:"感应之象。感情运好。",f:"上吉",k:"咸，感也。二气感应以相与。"},
+{n:"雷风恒",s:"☳☴",y:"━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━\n━ ╌━",t:"恒久之象。宜守不宜变。",f:"中平",k:"恒，久也。天地之道，恒久而不已。"},
+{n:"天山遁",s:"☰☶",y:"━━━━━\n━━━━━\n━━━━━\n━━━━━\n━ ╌━\n━ ╌━",t:"退避之象。以退为进。",f:"小凶",k:"遁，亨。小利贞。"},
+{n:"雷天大壮",s:"☳☰",y:"━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━\n━━━━━",t:"强盛之象。马到成功。",f:"上上",k:"大壮，大者壮也。刚以动。"},
+{n:"火地晋",s:"☲☷",y:"━━━━━\n━ ╌━\n━━━━━\n━ ╌━\n━ ╌━\n━ ╌━",t:"晋升之象。事业进展。",f:"上吉",k:"晋，进也。明出地上。"},
+{n:"地火明夷",s:"☷☲",y:"━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━",t:"明夷之象。谨言慎行。",f:"小凶",k:"明夷，利艰贞。明入地中。"},
+{n:"风火家人",s:"☴☲",y:"━━━━━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━",t:"家人之象。宜陪伴家人。",f:"中平",k:"家人，利女贞。"},
+{n:"火泽睽",s:"☲☱",y:"━━━━━\n━ ╌━\n━━━━━\n━ ╌━\n━━━━━\n━ ╌━",t:"乖离之象。宜多沟通。",f:"小凶",k:"睽，小事吉。二女同居，其志不同行。"},
+{n:"水山蹇",s:"☵☶",y:"━ ╌━\n━━━━━\n━ ╌━\n━━━━━\n━ ╌━\n━ ╌━",t:"艰难之象。暂缓脚步。",f:"小凶",k:"蹇，难也，险在前也。"},
+{n:"雷水解",s:"☳☵",y:"━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━ ╌━",t:"解脱之象。乌云将散。",f:"上吉",k:"解，险以动。动而免乎险。"},
+{n:"山泽损",s:"☶☱",y:"━━━━━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━",t:"损益之象。得失无常。",f:"中平",k:"损，损下益上。损刚益柔有时。"},
+{n:"风雷益",s:"☴☳",y:"━━━━━\n━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━",t:"增益之象。财源广进。",f:"上上",k:"益，利有攸往。利涉大川。"},
+{n:"泽天夬",s:"☱☰",y:"━ ╌━\n━━━━━\n━━━━━\n━━━━━\n━━━━━\n━━━━━",t:"决断之象。快刀斩麻。",f:"上吉",k:"夬，决也，刚决柔也。"},
+{n:"天风姤",s:"☰☴",y:"━━━━━\n━━━━━\n━━━━━\n━━━━━\n━━━━━\n━ ╌━",t:"不期而遇。防烂桃花。",f:"中平",k:"姤，遇也。柔遇刚也。"},
+{n:"泽地萃",s:"☱☷",y:"━ ╌━\n━━━━━\n━━━━━\n━ ╌━\n━ ╌━\n━ ╌━",t:"聚集之象。聚会大吉。",f:"上吉",k:"萃，聚也。观其所聚。"},
+{n:"地风升",s:"☷☴",y:"━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━\n━ ╌━",t:"上升之象。步步高升。",f:"上上",k:"升，元亨。南征吉。"},
+{n:"泽水困",s:"☱☵",y:"━ ╌━\n━━━━━\n━━━━━\n━ ╌━\n━━━━━\n━ ╌━",t:"困顿之象。宜休息。",f:"小凶",k:"困，刚揜也。险以说。"},
+{n:"水风井",s:"☵☴",y:"━ ╌━\n━━━━━\n━ ╌━\n━━━━━\n━━━━━\n━ ╌━",t:"井养之象。宜帮助他人。",f:"中平",k:"井，改邑不改井。养而不穷也。"},
+{n:"泽火革",s:"☱☲",y:"━ ╌━\n━━━━━\n━━━━━\n━ ╌━\n━━━━━\n━━━━━",t:"变革之象。打破常规。",f:"中平",k:"革，水火相息。天地革而四时成。"},
+{n:"火风鼎",s:"☲☴",y:"━━━━━\n━ ╌━\n━━━━━\n━━━━━\n━━━━━\n━ ╌━",t:"鼎新之象。宜开创新局。",f:"上吉",k:"鼎，象也。以木巽火。"},
+{n:"震为雷",s:"☳☳",y:"━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━",t:"雷震百里。气场强大。",f:"中平",k:"震，亨。震惊百里。"},
+{n:"艮为山",s:"☶☶",y:"━━━━━\n━ ╌━\n━ ╌━\n━━━━━\n━ ╌━\n━ ╌━",t:"止步之象。停下思考。",f:"中平",k:"艮，止也。时止则止。"},
+{n:"风山渐",s:"☴☶",y:"━━━━━\n━ ╌━\n━ ╌━\n━━━━━\n━ ╌━\n━ ╌━",t:"渐进之象。徐徐图之。",f:"小吉",k:"渐，女归吉。进得位，往有功也。"},
+{n:"雷泽归妹",s:"☳☱",y:"━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━",t:"归妹之象。感情有利。",f:"中平",k:"归妹，天地之大义也。"},
+{n:"雷火丰",s:"☳☲",y:"━ ╌━\n━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━",t:"丰盛之象。大展拳脚。",f:"上上",k:"丰，大也。明以动，故丰。"},
+{n:"火山旅",s:"☲☶",y:"━━━━━\n━ ╌━\n━━━━━\n━━━━━\n━ ╌━\n━ ╌━",t:"旅行之象。出行谨慎。",f:"小吉",k:"旅，小亨。旅贞吉。"},
+{n:"巽为风",s:"☴☴",y:"━━━━━\n━━━━━\n━ ╌━\n━━━━━\n━━━━━\n━ ╌━",t:"随风巽。宜柔顺行事。",f:"小吉",k:"巽，入也。柔皆顺乎刚。"},
+{n:"兑为泽",s:"☱☱",y:"━ ╌━\n━━━━━\n━━━━━\n━ ╌━\n━━━━━\n━━━━━",t:"喜悦之象。宜分享快乐。",f:"上吉",k:"兑，说也。刚中而柔外。"},
+{n:"风水涣",s:"☴☵",y:"━━━━━\n━━━━━\n━ ╌━\n━ ╌━\n━━━━━\n━ ╌━",t:"涣散之象。宜专注。",f:"小凶",k:"涣，亨。风行水上。"},
+{n:"水泽节",s:"☵☱",y:"━ ╌━\n━━━━━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━",t:"节制之象。克制消费。",f:"中平",k:"节，亨。苦节不可贞。"},
+{n:"风泽中孚",s:"☴☱",y:"━━━━━\n━━━━━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━",t:"诚信之象。以诚待人。",f:"上吉",k:"中孚，柔在内而刚得中。信及豚鱼也。"},
+{n:"雷山小过",s:"☳☶",y:"━ ╌━\n━ ╌━\n━ ╌━\n━━━━━\n━ ╌━\n━ ╌━",t:"小有过失。弥补过失。",f:"小凶",k:"小过，亨，利贞。可小事不可大事。"},
+{n:"水火既济",s:"☵☲",y:"━ ╌━\n━━━━━\n━ ╌━\n━ ╌━\n━━━━━\n━━━━━",t:"圆满之象。出行圆满。",f:"上上",k:"既济，亨。小利贞。初吉终乱。"},
+{n:"火水未济",s:"☲☵",y:"━━━━━\n━ ╌━\n━━━━━\n━ ╌━\n━━━━━\n━ ╌━",t:"未完成。坚持不可废。",f:"中平",k:"未济，亨。小狐汔济，濡其尾。"}
+];
+
+// ============================================================
+// MODULE: Xiao Liu Ren 小六壬
+// ============================================================
+var XLR_NAMES=["大安","留连","速喜","赤口","小吉","空亡"];
+var XLR_DESC=[
+  "身不动时，五行属木，东方。凡事大吉，求谋顺遂。出行不受阻，行人身未动，病者主无妨。",
+  "卒未归时，五行属水，北方。主事难成，凡事须待时机。出行有阻碍，去者未回程。宜耐心等待。",
+  "人便至时，五行属火，南方。喜事来临，求谋皆顺遂。出行向南吉，行人已在路，很快便可见。",
+  "官事凶时，五行属金，西方。主口舌是非，凡事需谨慎。出行防小人，谨防口舌之争。忌与人争执。",
+  "人来喜时，五行属木，大吉昌。凡事和合，求谋顺遂。出行遇贵人，行人在路上，不日即可见。",
+  "音信稀时，五行属土，大凶。谋事难成，凡事多阻碍。出行不顺利，行人不归家。大事不宜。"
+];
+
+function calcXiaoLiuRen(lMonth,lDay,lHour){
+  var m=lMonth%6||6,d=lDay%6||6,h=(lHour||6)%6||6;
+  var pos=((m+d+h-3)%6+6)%6;
+  return {name:XLR_NAMES[pos],desc:XLR_DESC[pos],pos:pos};
+}
+
+// ============================================================
+// MODULE: Bone Weight Fortune 称骨算命
+// ============================================================
+var BW_YEAR=[0.7,0.7,0.8,1.1,0.8,0.8,0.9,0.8,1.5,0.9,1.6,0.8,0.8,0.7,0.9,1.5,0.7,1.2,0.9,0.8,0.7,0.9,1.5,0.9,0.9,1.6,0.8,0.7,0.9,0.9,0.8,1.4,0.8,1.7,1.5,1.6,0.7,0.7,0.9,1.2,1.5,1.3,0.5,1.5,1.6,0.9,0.8,0.5,1.5,0.6,0.7,0.9,0.9,0.7,1.3,0.7,0.9,0.7,1.0,0.8];
+var BW_MONTH=[0.6,0.7,1.8,0.9,0.5,1.6,0.9,1.5,1.8,0.8,0.9,0.5];
+var BW_DAY=[0.5,1.0,0.8,1.5,1.6,1.5,0.8,1.6,0.8,1.6,0.9,1.7,0.8,1.7,1.0,0.8,0.9,1.8,0.5,1.5,1.0,0.9,0.8,0.9,1.5,1.8,0.7,0.8,1.6,0.6];
+var BW_HOUR=[1.6,0.6,0.7,1.0,0.9,1.6,1.0,0.8,0.8,1.0,0.9,1.6];
+
+function calcBoneWeight(y,m,d,h){
+  var yi=(y-1900)%60;if(yi<0)yi+=60;
+  var bw=BW_YEAR[yi%60]+BW_MONTH[m-1]+BW_DAY[d-1]+BW_HOUR[Math.floor((h||6)/2)];
+  var txt="";
+  if(bw<=2.2)txt="骨重"+bw.toFixed(1)+"两：此命推来骨肉轻，平生苦难事难成。宜行善积德，多修来世福。";
+  else if(bw<=3.0)txt="骨重"+bw.toFixed(1)+"两：平生衣禄苦中求，独自营谋事不休。离祖出门宜早计，晚来衣禄自无忧。";
+  else if(bw<=3.7)txt="骨重"+bw.toFixed(1)+"两：此命推来运不穷，劳心劳力事难成。宜守不宜攻，安分守己可保安稳。";
+  else if(bw<=4.2)txt="骨重"+bw.toFixed(1)+"两：此命推来福不轻，自成自立显门庭。从来富贵人钦敬，使奴差婢过平生。";
+  else if(bw<=4.7)txt="骨重"+bw.toFixed(1)+"两：此命推来旺夫家，兴家立业众人夸。一生福禄绵绵至，晚景更是享荣华。";
+  else if(bw<=5.2)txt="骨重"+bw.toFixed(1)+"两：此命推来福泽新，安居乐业胜似仙。一生财源多旺盛，子孙满堂享天年。";
+  else if(bw<=5.7)txt="骨重"+bw.toFixed(1)+"两：此命推来富贵全，堆金积玉满箱圆。威权显赫谁能比，世代簪缨福万年。";
+  else txt="骨重"+bw.toFixed(1)+"两：此命推来福泽深，堆金积玉满堂金。富贵荣华天注定，万事亨通福自来。";
+  return {weight:bw,text:txt};
+}
+
+// ============================================================
+// MODULE: 28 Mansions 二十八宿
+// ============================================================
+var M28=[
+  {n:"角木蛟",e:"木",g:"东方青龙",d:"角星造作主荣昌，外进田财及女郎。嫁娶婚姻出贵子，出行大吉保安康。"},
+  {n:"亢金龙",e:"金",g:"东方青龙",d:"亢星造作长房当，十日之中主有殃。田地消磨官失职，婚姻不可用此日。"},
+  {n:"氐土貉",e:"土",g:"东方青龙",d:"氐星造作主灾凶，费尽田园仓库空。埋葬不可用此日，悬绳吊死祸重重。"},
+  {n:"房日兔",e:"日",g:"东方青龙",d:"房星造作田园进，血财牛马遍山岗。更招外处田庄宅，荣华富贵福寿康。"},
+  {n:"心月狐",e:"月",g:"东方青龙",d:"心星造作大为凶，刑狱囚徒事更重。埋葬婚姻皆不可，十日之内祸重重。"},
+  {n:"尾火虎",e:"火",g:"东方青龙",d:"尾星造作主天恩，富贵荣华福寿增。招财进宝田宅旺，和合婚姻贵子孙。"},
+  {n:"箕水豹",e:"水",g:"东方青龙",d:"箕星造作主高强，岁岁年年大吉昌。埋葬婚姻皆吉利，田蚕牛马遍山岗。"},
+  {n:"斗木獬",e:"木",g:"北方玄武",d:"斗星造作主招财，文武官员位鼎台。田宅钱财千万进，坟墓修筑富贵来。"},
+  {n:"牛金牛",e:"金",g:"北方玄武",d:"牛星造作主灾危，田蚕不利主人悲。埋葬婚姻皆不可，家中人口常生灾。"},
+  {n:"女土蝠",e:"土",g:"北方玄武",d:"女星造作损婆娘，兄弟相嫌似虎狼。埋葬婚姻皆不宜，人口六畜有灾殃。"},
+  {n:"虚日鼠",e:"日",g:"北方玄武",d:"虚星造作主灾殃，男女孤眠不一双。田宅抛荒人不旺，更兼盗贼入门墙。"},
+  {n:"危月燕",e:"月",g:"北方玄武",d:"危星造作主安康，婚姻埋葬大吉昌。开门放水招财宝，三年之内入田庄。"},
+  {n:"室火猪",e:"火",g:"北方玄武",d:"室星造作主荣昌，田宅兴隆进横财。埋葬婚姻皆吉利，三年之内进田庄。"},
+  {n:"壁水貐",e:"水",g:"北方玄武",d:"壁星造作主增财，丝蚕大熟福滔天。埋葬婚姻皆吉利，日日生财进万贯。"},
+  {n:"奎木狼",e:"木",g:"西方白虎",d:"奎星造作主祯祥，家内荣昌大吉昌。若是埋葬阴卒死，开门修造水流长。"},
+  {n:"娄金狗",e:"金",g:"西方白虎",d:"娄星造作主兴隆，婚姻祭祀大吉昌。开门放水招财宝，三年之内主荣昌。"},
+  {n:"胃土雉",e:"土",g:"西方白虎",d:"胃星造作事如何，富贵荣华喜气多。埋葬加官升禄位，婚姻逢此世代昌。"},
+  {n:"昴日鸡",e:"日",g:"西方白虎",d:"昴星造作主灾殃，家内不和离别伤。埋葬婚姻皆不可，官非口舌更须防。"},
+  {n:"毕月乌",e:"月",g:"西方白虎",d:"毕星造作主光前，买得田园有粟钱。埋葬此日添官职，田蚕大熟永丰年。"},
+  {n:"觜火猴",e:"火",g:"西方白虎",d:"觜星造作主徒刑，三年之内主灾殃。埋葬婚姻皆不可，公事官非更不祥。"},
+  {n:"参水猿",e:"水",g:"西方白虎",d:"参星造作主荣昌，田宅兴隆大吉昌。埋葬婚姻皆吉利，三年之内进田庄。"},
+  {n:"井木犴",e:"木",g:"南方朱雀",d:"井星造作旺田蚕，金榜题名第一先。埋葬须防惊卒死，家中人口少灾殃。"},
+  {n:"鬼金羊",e:"金",g:"南方朱雀",d:"鬼星造作主灾危，家内不安人口悲。埋葬婚姻皆不可，官非病患更须防。"},
+  {n:"柳土獐",e:"土",g:"南方朱雀",d:"柳星造作主遭官，日夜忧愁不暂安。埋葬婚姻皆不宜，官非口舌更须防。"},
+  {n:"星日马",e:"日",g:"南方朱雀",d:"星宿造作主荣昌，家内荣华大吉昌。埋葬婚姻皆吉利，三年之内进田庄。"},
+  {n:"张月鹿",e:"月",g:"南方朱雀",d:"张星造作主荣昌，富贵荣华福寿长。埋葬婚姻皆吉利，三年之内进田庄。"},
+  {n:"翼火蛇",e:"火",g:"南方朱雀",d:"翼星造作主祯祥，家内荣昌大吉昌。埋葬婚姻皆吉利，三年之内进田庄。"},
+  {n:"轸水蚓",e:"水",g:"南方朱雀",d:"轸星造作主荣昌，家内兴隆大吉昌。埋葬婚姻皆吉利，三年之内进田庄。"}
+];
+
+// ============================================================
+// MODULE: 12 Day Officers 十二建除
+// ============================================================
+var J12=["建","除","满","平","定","执","破","危","成","收","开","闭"];
+var J12_DESC={
+  "建":"建日：万事起头，宜出行、上任、开业。忌动土、破土。",
+  "除":"除日：除旧布新，宜大扫除、理发、治病。忌求官、上任。",
+  "满":"满日：圆满充盈，宜祭祀、祈福、签约。忌动土、搬迁。",
+  "平":"平日：平稳中庸，诸事平常。宜修缮、出行。忌争执、诉讼。",
+  "定":"定日：安定之象，宜订婚、签约、入学。忌出行、迁移。",
+  "执":"执日：执守之意，宜抓捕、讨债、修造。忌出行、开市。",
+  "破":"破日：冲破之意，大凶之日。宜拆屋、扫除。忌嫁娶、开业、出行。",
+  "危":"危日：危险之象，宜祭祀、祈福。忌出行、涉水、登高。",
+  "成":"成日：成就之意，宜嫁娶、开业、出行、签约。万事可成。",
+  "收":"收日：收敛之意，宜收藏、纳财、修仓。忌出行、安葬。",
+  "开":"开日：开放之象，宜出行、开业、嫁娶。大吉之日。",
+  "闭":"闭日：闭合之意，宜埋葬、修坟、收藏。忌出行、开业、嫁娶。"
+};
+
+// ============================================================
+// MODULE: Na Yin 纳音五行
+// ============================================================
+var NAYIN=["海中金","炉中火","大林木","路旁土","剑锋金","山头火","涧下水","城头土","白蜡金","杨柳木","泉中水","屋上土","霹雳火","松柏木","长流水","砂石金","山下火","平地木","壁上土","金箔金","灯头火","天河水","大驿土","钗钏金","桑柘木","大溪水","沙中土","天上火","石榴木","大海水"];
+
+function getNaYin(gzYear){
+  var idx=Math.floor((gzYear%60)/2);
+  return NAYIN[idx]||"未知";
+}
+
+// ============================================================
+// MODULE: Flying Stars 玄空飞星
+// ============================================================
+function calcFlyingStars(year){
+  var s=(year-1900)%9;if(s<=0)s+=9;s=(9-s)%9+1; // year star in center
+  var loshu=[6,7,2,1,s,3,8,9,4]; // center=s
+  var palaces=["中宫","西北","西","东北","南","北","西南","东","东南"];
+  var result=[];
+  for(var i=0;i<9;i++){
+    var star=loshu[i];
+    var nature="";
+    if(star===5)nature="凶 · 五黄煞";
+    else if(star===2)nature="凶 · 二黑病符";
+    else if(star===3)nature="凶 · 三碧是非";
+    else if(star===7)nature="凶 · 七赤破军";
+    else if(star===8)nature="吉 · 八白财星";
+    else if(star===9)nature="吉 · 九紫喜庆";
+    else if(star===1)nature="吉 · 一白桃花";
+    else if(star===6)nature="吉 · 六白武曲";
+    else if(star===4)nature="中 · 四绿文昌";
+    result.push({palace:palaces[i],star:star,nature:nature});
+  }
+  return result;
+}
+
+// ============================================================
+// MODULE: 8 Mansions Life Gua 八宅命卦
+// ============================================================
+function calc8Mansions(birthYear){
+  var y=birthYear%100;
+  var guaNum=(100-y)%9||9; // 男命简化
+  var guaNames=["","坎","坤","震","巽","","乾","兑","艮","离"];
+  var gua=guaNames[guaNum]||"坎";
+  var eastWest=(guaNum===1||guaNum===3||guaNum===4||guaNum===9)?"东四命":"西四命";
+  var goodDirs={};
+  if(eastWest==="东四命"){
+    goodDirs={生:"北",天:"东",延:"南",伏:"东南"};
+  }else{
+    goodDirs={生:"西",天:"西北",延:"西南",伏:"东北"};
+  }
+  return {gua:gua,type:eastWest,goodDirs:goodDirs,guaNum:guaNum};
+}
+
+// ============================================================
+// MODULE: Nine Stars 九星
+// ============================================================
+var N9=["一白水星","二黑土星","三碧木星","四绿木星","五黄土星","六白金星","七赤金星","八白土星","九紫火星"];
+var N9_DESC={
+  "一白水星":"贪狼星，桃花人缘。今日社交运势好，利感情沟通。",
+  "二黑土星":"巨门星，病符星。注意身体健康，不宜探病。",
+  "三碧木星":"禄存星，是非星。谨防口舌争执，避小人。",
+  "四绿木星":"文曲星，文昌星。利学习考试，思维清晰。",
+  "五黄土星":"廉贞星，大凶星。五黄煞，大事不宜，宜静不宜动。",
+  "六白金星":"武曲星，偏财星。财运亨通，利投资理财。",
+  "七赤金星":"破军星，破财星。宜守不宜攻，防财务损失。",
+  "八白土星":"左辅星，正财星。大吉，八白当旺，财气旺盛。",
+  "九紫火星":"右弼星，喜庆星。喜事临门，利婚恋添丁。"
+};
+
+function calcDayStar(seed){
+  return Math.floor(sr(seed)*9);
+}
+
+// ============================================================
+// MODULE: 诸葛神数 Zhuge Numbers
+// ============================================================
+var ZG_SAMPLES=[
+  {n:1,t:"天门一卦榜，预定夺标人。马嘶芳草地，秋高听鹿鸣。"},
+  {n:2,t:"地有神，甚威灵。兴邦辅国，尊主庇民。"},
+  {n:3,t:"长安花不可及，春风得意马蹄疾。今日好事将近。"},
+  {n:8,t:"大旱逢霖，枯木逢春。久困得解，否极泰来。"},
+  {n:16,t:"一事已定，莫再多疑。顺其自然，天不欺人。"},
+  {n:24,t:"明月当空，清风拂面。贵人临门，好时机至。"},
+  {n:36,t:"龙游浅水，虎落平阳。暂忍一时，必有转机。"},
+  {n:48,t:"功名不上钓鱼台，万事随缘莫强猜。顺天应时最自在。"},
+  {n:64,t:"舟离渡口，扬帆远航。前程万里，不可限量。"},
+  {n:72,t:"花开花落自有时，莫向春风怨别离。耐心等待结果。"},
+  {n:88,t:"天时地利两相和，人和更比天时多。今日宜合作。"},
+  {n:96,t:"风云际会，龙腾四海。大展宏图，正当其时。"},
+  {n:108,t:"宝镜新磨照胆寒，前程万里路漫漫。光明在前。"},
+  {n:128,t:"山重水复疑无路，柳暗花明又一村。转机将至。"},
+  {n:156,t:"红梅白雪两相宜，春风送暖入罗帏。好事成双。"},
+  {n:188,t:"龙潜深渊待时飞，一日冲天上九霄。宜坚守等待。"},
+  {n:216,t:"满园春色关不住，一枝红杏出墙来。机遇将现。"},
+  {n:256,t:"天心月圆，华枝春满。万事圆融，心想事成。"},
+  {n:288,t:"春蚕到死丝方尽，蜡炬成灰泪始干。坚持到底。"},
+  {n:320,t:"大鹏一日同风起，扶摇直上九万里。大展宏图。"},
+  {n:384,t:"阴极阳生，否极泰来。寒冬已过，春风将至。"}
+];
+
+// ============================================================
+// MODULE: Solar Terms 二十四节气
+// ============================================================
+var SOLAR_TERMS=["小寒","大寒","立春","雨水","惊蛰","春分","清明","谷雨","立夏","小满","芒种","夏至","小暑","大暑","立秋","处暑","白露","秋分","寒露","霜降","立冬","小雪","大雪","冬至"];
+// Simplified solar term calc
+function getSolarTerm(m,d){
+  var terms=[{m:1,d:6},{m:1,d:20},{m:2,d:4},{m:2,d:19},{m:3,d:6},{m:3,d:21},{m:4,d:5},{m:4,d:20},{m:5,d:6},{m:5,d:21},{m:6,d:6},{m:6,d:21},{m:7,d:7},{m:7,d:23},{m:8,d:7},{m:8,d:23},{m:9,d:8},{m:9,d:23},{m:10,d:8},{m:10,d:23},{m:11,d:7},{m:11,d:22},{m:12,d:7},{m:12,d:22}];
+  for(var i=0;i<24;i++){
+    if(m===terms[i].m&&d===terms[i].d)return SOLAR_TERMS[i];
+    if(m===terms[i].m&&d<terms[i].d)return "临近"+SOLAR_TERMS[i];
+  }
+  return SOLAR_TERMS[0];
+}
+
+// ============================================================
+// MODULE: Guardian Buddha 本命佛
+// ============================================================
+var BUDDHAS=[
+  {b:"千手观音",a:"鼠"},
+  {b:"虚空藏菩萨",a:"牛,虎"},
+  {b:"文殊菩萨",a:"兔"},
+  {b:"普贤菩萨",a:"龙,蛇"},
+  {b:"大势至菩萨",a:"马"},
+  {b:"大日如来",a:"羊,猴"},
+  {b:"不动明王",a:"鸡"},
+  {b:"阿弥陀佛",a:"狗,猪"}
+];
+
+function getBuddha(animal){
+  for(var i=0;i<BUDDHAS.length;i++){
+    if(BUDDHAS[i].a.indexOf(animal)>=0)return BUDDHAS[i].b;
+  }
+  return "观音菩萨";
+}
+
+// ============================================================
+// MODULE: Tai Sui 太岁
+// ============================================================
+function getTaiSui(year){
+  var gz=(year-4)%60;
+  var taiSuiNames=["甲子","乙丑","丙寅","丁卯","戊辰","己巳","庚午","辛未","壬申","癸酉","甲戌","乙亥","丙子","丁丑","戊寅","己卯","庚辰","辛巳","壬午","癸未","甲申","乙酉","丙戌","丁亥","戊子","己丑","庚寅","辛卯","壬辰","癸巳","甲午","乙未","丙申","丁酉","戊戌","己亥","庚子","辛丑","壬寅","癸卯","甲辰","乙巳","丙午","丁未","戊申","己酉","庚戌","辛亥","壬子","癸丑","甲寅","乙卯","丙辰","丁巳","戊午","己未","庚申","辛酉","壬戌","癸亥"];
+  var ds=[0,0,1,2,3,3,4,5,5,6,7,8]; // simplified direction offset
+  var dOffset=(gz%12);
+  var taiSuiDir=dirs[dOffset%8];
+  var suiPoDir=dirs[(dOffset+6)%8]; // 岁破对冲
+  var sanShaDir=[dirs[(dOffset+4)%8],dirs[(dOffset+5)%8],dirs[(dOffset+6)%8]];
+  return {name:taiSuiNames[gz],dir:taiSuiDir,suiPo:suiPoDir,sanSha:sanShaDir};
+}
+
+// ============================================================
+// MODULE: Daily Lot 每日一签
+// ============================================================
+var QIAN_SAMPLES=[
+  {l:"上上签",t:"金乌西坠兔东升，日夜循环至古今。万事顺遂皆如意，安居乐业胜似仙。"},
+  {l:"上吉签",t:"春雷一声震天响，万里长空云雾开。贵人指引前程路，功名利禄自天来。"},
+  {l:"中平签",t:"花开花谢两由之，云去云来天际驰。得失不必太在意，随缘自在心无事。"},
+  {l:"中吉签",t:"风起云涌龙虎会，英雄用武正当时。莫待无花空折枝，抓住机遇勿迟疑。"},
+  {l:"下下签",t:"月被云遮光不现，水因风起浪难平。凡事暂缓莫强求，守得云开见月明。"},
+  {l:"上上签",t:"一条金秤等君情，无减无增无重轻。为是平生心性直，文章高挂姓名清。"},
+  {l:"上吉签",t:"福星高照瑞云开，千里姻缘一线来。吉人自有天相助，万事亨通不用猜。"},
+  {l:"中吉签",t:"橘井泉香丹有验，杏林春暖子生枝。善因善果循环理，积德修福正当时。"},
+  {l:"上上签",t:"青龙得位百事兴，瑞气祥光满户庭。财源广进家宅旺，出门更有贵人迎。"},
+  {l:"中平签",t:"白云初晴幽鸟相逐，眠琴绿阴上有飞瀑。落花无言人淡如菊，顺其自然心满意足。"},
+  {l:"上吉签",t:"乘风破浪会有时，直挂云帆济沧海。莫愁前路无知己，天下谁人不识君。"},
+  {l:"小吉签",t:"梧高凤必至，花香蝶自来。不必刻意追，好事慢慢来。"}
+];
+
+// ============================================================
+// MODULE: Miscellaneous data
+// ============================================================
+var FOLK_CATS=["出行","财运","健康","禁忌","人际","征兆","修心","吉凶","风水"];
+var FOLK_SAYINGS=[
+  {c:"出行",t:"出门看天色，进门看脸色。今日出行先看好天气，心情好运气才好。"},
+  {c:"出行",t:"七不出，八不归。逢七不宜出远门，逢八不宜从远方归来。"},
+  {c:"出行",t:"临行三回头，一路平安走。出门前多看三眼家门。"},
+  {c:"出行",t:"出门遇喜鹊叫，必有好事到。鸟鸣报喜，出行心神舒畅。"},
+  {c:"出行",t:"过桥不回头，回头桥自摇。过了桥别回头看。"},
+  {c:"出行",t:"早不看东方，晚不看西方。日出刺眼，日落招阴。"},
+  {c:"出行",t:"初一十五不出门，出了门防小人。"},
+  {c:"财运",t:"晨不借钱，夜不探病。早上借钱伤财气。"},
+  {c:"财运",t:"左手戴金，右手戴银。金在左镇财，银在右辟邪。"},
+  {c:"财运",t:"钱包不落地，落地破财运。捡人钱包要归还。"},
+  {c:"财运",t:"口袋不留空，空了财气跑。出门带几张钞票。"},
+  {c:"财运",t:"梦到水主财，梦到火主气。昨晚什么梦今日运势已在其中。"},
+  {c:"财运",t:"财神不进门，福字不贴倒。大门福字要正贴。"},
+  {c:"财运",t:"正月不剃头，剃头死舅舅。其实是正月理发店贵。"},
+  {c:"健康",t:"早茶晚酒饭后烟，三样都沾减寿年。"},
+  {c:"健康",t:"春捂秋冻，不生杂病。春天别急着脱秋天别急着穿。"},
+  {c:"健康",t:"饭后百步走，活到九十九。吃完饭走一走消食又转运。"},
+  {c:"健康",t:"头对风暖烘烘，脚对风请郎中。睡觉时头可吹风脚不行。"},
+  {c:"健康",t:"冬吃萝卜夏吃姜，不用医生开药方。应季而食。"},
+  {c:"健康",t:"睡前不饮茶，饮茶睡不着。茶提神睡不好运势差。"},
+  {c:"健康",t:"怒伤肝喜伤心思伤脾忧伤肺恐伤肾。情绪平稳就是最好的风水。"},
+  {c:"禁忌",t:"走路不踩井盖，踩了拍三拍。虽说迷信但安全第一。"},
+  {c:"禁忌",t:"打伞不进家门，伞同散进屋收伞聚福。"},
+  {c:"禁忌",t:"镜子不对床，床头不靠窗。卧房风水有讲究。"},
+  {c:"禁忌",t:"吃饭筷子不插碗里，那是上坟才这样。餐桌礼仪也是家风。"},
+  {c:"禁忌",t:"门槛不能踩，踩了破家运。进门跨过去。"},
+  {c:"禁忌",t:"扫地从外往里扫，财气才不会往外跑。"},
+  {c:"禁忌",t:"夜里不照镜子容易招阴。古代光线不好照镜子确实吓人。"},
+  {c:"人际",t:"行善虽无人见，存心自有天知。积德是最大的改运法门。"},
+  {c:"人际",t:"吃亏是福，占小便宜吃大亏。吃点小亏别计较。"},
+  {c:"人际",t:"逢人只说三分话，不可全抛一片心。"},
+  {c:"人际",t:"伸手不打笑脸人，今日出门多带笑容。"},
+  {c:"人际",t:"好话一句三冬暖，恶语伤人六月寒。多用好言语温暖他人。"},
+  {c:"人际",t:"许下的诺言要兑现，守信是最好的人缘风水。"},
+  {c:"人际",t:"宁得罪君子不得罪小人，遇不讲理的绕道走。"},
+  {c:"征兆",t:"燕子筑巢，家有喜事。燕子不落愁人家。"},
+  {c:"征兆",t:"蜘蛛吊，喜事到。早上见蜘蛛悬丝而下有客来访。"},
+  {c:"征兆",t:"左眼跳财右眼跳灾。左眼跳的时候心情总是好的。"},
+  {c:"征兆",t:"打喷嚏一想二骂三感冒。一声有人想两声有人骂。"},
+  {c:"征兆",t:"猫来穷狗来富猪来戴白布。路遇流浪狗跟着是好兆头。"},
+  {c:"征兆",t:"立春晴一日，农夫不用力。节气与收成相关。"},
+  {c:"征兆",t:"蚂蚁搬家蛇过道，明日必有大雨到。"},
+  {c:"征兆",t:"日晕三更雨，月晕午时风。看天象预判天气。"},
+  {c:"修心",t:"心静自然凉，心平气和好运自来。"},
+  {c:"修心",t:"晴天防雨饱时防饥，居安思危好运不走。"},
+  {c:"修心",t:"命里有时终须有，命里无时莫强求。顺应天意。"},
+  {c:"修心",t:"塞翁失马焉知非福。不顺可能是老天帮你躲坑。"},
+  {c:"修心",t:"一念善心起万般福气来。起心动念都要向善。"},
+  {c:"修心",t:"不急不躁好事自然到。最需要的是一颗平常心。"},
+  {c:"风水",t:"门对窗钱财光。大门对着窗户财气直出直入留不住。"},
+  {c:"风水",t:"床不对门桌不对窗。卧室布局影响睡眠和气运。"},
+  {c:"风水",t:"厨房不挂镜子灶不靠窗。灶台稳家运才稳。"},
+  {c:"风水",t:"屋前水后山，富贵保平安。坐北朝南冬暖夏凉好风水。"},
+  {c:"吉凶",t:"逢九之年多变动，九为阳数之极物极必反。"},
+  {c:"吉凶",t:"本命年穿红避太岁。十二年一轮回本命年多注意。"},
+  {c:"吉凶",t:"破日不出门成日不签约。择日而行事半功倍。"}
+];
+
+var LUCKY_COLORS=["大红","金色","鹅黄","紫色","藏青","月白","玄黑","翠绿","橙色","玫红","朱砂","天蓝","银白","藕粉"];
+var LUCKY_GEMS=["红玛瑙","黄水晶","紫水晶","白水晶","黑曜石","绿松石","琥珀","玉髓","月光石","红纹石","天河石","碧玺","翡翠","粉晶","石榴石","蓝宝石"];
+var LUCKY_NUMS=["1","2","3","5","6","7","8","9","11","13","16","18","21","28","33","36","39","66","88","99"];
+
+// Zodiac tips
+var ZODIAC_TIPS={
+  "鼠":"日柱金水相生。宜低调行事，北方有利。小心口舌。",
+  "牛":"运势平稳上升，适合处理积压事务。南方利见贵人。",
+  "虎":"冲劲十足但需谨慎，忌冲动。东方不吉，出行宜向西。",
+  "兔":"桃花运不错，社交有惊喜。正财平淡不宜投资。",
+  "龙":"大吉之日万事可期。面试谈判签约均利，四方皆宜。",
+  "蛇":"宜静不宜动，谨防小人。宜在家不宜远行。",
+  "马":"奔波劳碌但回报可期。东北方有利，适合跑业务。",
+  "羊":"好日子，适合请客吃饭聚会。心情放松好运自来。",
+  "猴":"不要太算计。顺其自然反有意外收获。",
+  "鸡":"财运不错适合谈钱。感情上不要太强势。",
+  "狗":"帮了别人就是给自己积德。留意身体健康。",
+  "猪":"贵人运强，可能遇到帮你的贵人。大方一点。"
+};
+
+var ZODIAC_CLASH={ // 生肖冲合
+  "鼠":"冲马、害羊、刑兔。合牛、龙、猴。",
+  "牛":"冲羊、害马、刑狗。合鼠、蛇、鸡。",
+  "虎":"冲猴、害蛇、刑蛇猴。合猪、马、狗。",
+  "兔":"冲鸡、害龙、刑鼠。合狗、猪、羊。",
+  "龙":"冲狗、害兔、刑龙。合鸡、鼠、猴。",
+  "蛇":"冲猪、害虎、刑虎猴。合猴、鸡、牛。",
+  "马":"冲鼠、害牛、刑马。合羊、虎、狗。",
+  "羊":"冲牛、害鼠、刑狗。合马、猪、兔。",
+  "猴":"冲虎、害猪、刑虎蛇。合蛇、鼠、龙。",
+  "鸡":"冲兔、害狗、刑鸡。合龙、蛇、牛。",
+  "狗":"冲龙、害鸡、刑牛羊。合兔、虎、马。",
+  "猪":"冲蛇、害猴、刑猪。合虎、兔、羊。"
+};
+
+var HUANGLI_GOOD=[
+  "出行 远行大吉","会友 相聚甚欢","签约 白纸黑字","搬家 入宅大吉","开业 开张大吉","求婚 良辰吉日","嫁娶 天作之合","交易 买卖顺利","祭祀 祈福纳祥","入学 文星高照","修造 动土大吉","安床 夫妻和合","裁衣 新装迎吉","种植 生机盎然","扫舍 除旧布新","沐浴 一身清爽","理发 从头开始","疗病 药到病除","上任 官运亨通","提车 一路平安","纳财 财源广进","开市 生意兴隆","纳畜 六畜兴旺","竖柱 上梁大吉","祈福 心想事成"
+];
+var HUANGLI_BAD=[
+  "动土 恐犯土煞","破土 冲犯阴灵","安葬 不宜动坟","行丧 忌办白事","乘船 谨防水厄","渡水 不宜涉险","词讼 恐有败诉","分居 不可冲动","远回 忌长途归","苫盖 不宜盖房","穿井 恐犯龙脉","移柩 不宜迁坟","修坟 恐惊先人","置产 今日不宜","出货 恐有亏损","伐木 恐伤山神","作灶 恐犯灶神","安门 门户不宁"
+];
+
+// ============================================================
+// CORE: Main data calculation
+// ============================================================
+var userBirth=null;
+
+function getAllData(bY,bM){
+  var n=new Date();
+  var y=n.getFullYear(),m=n.getMonth()+1,d=n.getDate(),w=n.getDay(),h=n.getHours();
+  var lu=LC.s2l(y,m,d);
+  var seed=ds(y,m,d);
+
+  // Basic score
+  var score=Math.floor(sr(seed*3+7)*100);
+  var level,sc;
+  if(score>=80){level="大吉";sc="s-great";}
+  else if(score>=60){level="中吉";sc="s-good";}
+  else if(score>=40){level="小吉";sc="s-ok";}
+  else if(score>=20){level="中平";sc="s-ok";}
+  else{level="欠佳";sc="s-low";}
+
+  // Hexagram + moving line
+  var hIdx=Math.floor(sr(seed)*64);
+  var mov=Math.floor(sr(seed*2+1)*6);
+
+  // Good/bad activities
+  var gActs=picks(HUANGLI_GOOD,5,seed*5);
+  var bActs=picks(HUANGLI_BAD,5,seed*7);
+
+  // Directions
+  var db=Math.floor(sr(seed*11)*8);
+  var cs=dirs[db%8],xs=dirs[(db+3)%8],xs2=dirs[(db+5)%8];
+
+  // Lucky items
+  var lc=pick(LUCKY_COLORS,seed*17);
+  var ln=pick(LUCKY_NUMS,seed*19);
+  var lg=pick(LUCKY_GEMS,seed*23);
+
+  // Folk wisdom
+  var folks=picks(FOLK_SAYINGS,4,seed*31);
+
+  // Xiao Liu Ren
+  var xlr=calcXiaoLiuRen(lu.lM,lu.lD,h);
+
+  // 28 Mansions
+  var m28=M28[Math.floor(sr(seed*41)*28)];
+
+  // 12 Day Officers
+  var j12Idx=(lu.dGzIdx.z+12-lu.dGzIdx.z%12)%12;
+  var j12Name=J12[j12Idx];
+  var j12Desc=J12_DESC[j12Name];
+
+  // Na Yin
+  var nayin=getNaYin(lu.gzIdx);
+
+  // Flying Stars
+  var flyStars=calcFlyingStars(y);
+
+  // 9 Star day
+  var day9star=N9[calcDayStar(seed)];
+
+  // Solar term
+  var solarTerm=getSolarTerm(m,d);
+
+  // Tai Sui
+  var taiSui=getTaiSui(y);
+
+  // Guardian Buddha
+  var buddha=getBuddha(lu.animal);
+
+  // Daily lot
+  var lot=pick(QIAN_SAMPLES,seed*53);
+
+  // Bone weight (if birth known)
+  var boneWeight=null;
+  if(bY&&bM){
+    boneWeight=calcBoneWeight(bY,bM,15,6);
+  }
+
+  // 8 Mansions (if birth known)
+  var mansion8=null;
+  if(bY){
+    mansion8=calc8Mansions(bY);
+  }
+
+  // Personalized note
+  var pNote="";
+  if(bY&&bM){
+    var bGua=(bY%9)||9;
+    var dGua=(hIdx%8)+1;
+    var match=(bGua===dGua)?"相合" : ((bGua+dGua)%8<2?"和谐":"小冲");
+    var bA=LC.A[(bY-4)%12];
+    pNote="你属"+bA+"，本命"+match+"今日气场。";
+    if(match==="相合"){pNote+="诸事大顺！";score=Math.min(100,score+10);}
+    else if(match==="和谐"){pNote+="宜稳健行事。";score=Math.min(100,score+3);}
+    else{pNote+="大事宜谨慎。";score=Math.max(0,score-3);}
+  }
+
+  return {
+    date:{y:y,m:m,d:d,w:w,h:h},lunar:lu,seed:seed,
+    score:score,level:level,sc:sc,
+    hex:H64[hIdx],mov:mov,
+    gActs:gActs,bActs:bActs,
+    cs:cs,xs:xs,xs2:xs2,
+    lc:lc,ln:ln,lg:lg,
+    folks:folks,
+    xlr:xlr,m28:m28,j12Name:j12Name,j12Desc:j12Desc,
+    nayin:nayin,flyStars:flyStars,day9star:day9star,
+    solarTerm:solarTerm,taiSui:taiSui,buddha:buddha,lot:lot,
+    boneWeight:boneWeight,mansion8:mansion8,
+    zodiacTip:ZODIAC_TIPS[lu.animal],
+    clash:ZODIAC_CLASH[lu.animal],
+    pNote:pNote
+  };
+}
+
+// ============================================================
+// RENDER: Master render function
+// ============================================================
+var activeTab="home";
+
+function render(data){
+  var h=document.getElementById("content");
+  var weekD=["日","一","二","三","四","五","六"];
+
+  // Update header
+  document.getElementById("sDate").textContent=data.date.y+"年"+data.date.m+"月"+data.date.d+"日 星期"+weekD[data.date.w];
+  var ls=data.lunar.isL?"闰":"";
+  document.getElementById("lDate").textContent="农历"+ls+data.lunar.lM+"月"+data.lunar.lD+"日";
+  document.getElementById("gzY").textContent=data.lunar.yG+"年";
+  document.getElementById("gzM").textContent=data.lunar.mG+"月";
+  document.getElementById("gzD").textContent=data.lunar.dG+"日";
+  document.getElementById("ani").textContent=data.lunar.animal;
+
+  var qianLabel="";
+  if(data.score>=80)qianLabel="大吉";
+  else if(data.score>=60)qianLabel="中吉";
+  else if(data.score>=40)qianLabel="小吉";
+  else if(data.score>=20)qianLabel="中平";
+  else qianLabel="欠佳";
+
+  var html='';
+
+  if(activeTab==="home"){
+    // Weather card
+    html+='<div class="card"><div class="card-title"><span class="icon">🌤️</span>今日天气</div><div id="wx">获取中...</div><div class="search"><input id="cityIn" placeholder="搜索城市天气"><button class="btn btn-sm btn-gold" onclick="searchWx()">🔍 查询</button></div></div>';
+
+    // Fortune score
+    html+='<div class="card"><div class="card-title"><span class="icon">🎯</span>出行运势</div><div class="score-row"><div class="score-circle '+data.sc+'">'+data.score+'</div><div class="s-label">'+data.level+'</div><div class="txt-sm">生肖'+data.lunar.animal+' · '+data.zodiacTip+'</div>';
+    if(data.pNote)html+='<div style="margin-top:6px;padding:8px;background:rgba(184,134,11,0.08);border-radius:6px;font-size:12px;color:var(--red);font-weight:600;">🔮 '+data.pNote+'</div>';
+    html+='</div></div>';
+
+    // Hexagram
+    var yRows=data.hex.y.split('\n');
+    var yHtml='';
+    for(var i=0;i<6;i++){
+      yHtml+='<div'+(i===data.mov?' class="mv"':'')+'>'+yRows[i]+'</div>';
+    }
+    html+='<div class="card"><div class="card-title"><span class="icon">📜</span>今日卦象</div><div style="text-align:center"><div class="hex-sym">'+data.hex.s+'</div><div class="hex-name">'+data.hex.n+'</div><span class="hex-ftag ft-'+data.hex.f+'">'+data.hex.f+'</span><div class="hex-yao">'+yHtml+'</div><div class="txt-sm">'+data.hex.t+'</div><div class="hex-mv">⚡ 动爻'+['初','二','三','四','五','上'][data.mov]+'爻 — 今日运势关键转折点</div><div class="txt-xs" style="margin-top:4px">'+data.hex.k+'</div></div></div>';
+
+    // Good/Bad
+    html+='<div class="card"><div class="card-title"><span class="icon">📅</span>今日宜忌</div><div class="grid2"><div><h4 style="color:var(--jade);margin-bottom:6px">✅ 今日宜</h4>'+data.gActs.map(function(a){return '<div style="font-size:12px;padding:3px 0">✓ '+a+'</div>';}).join('')+'</div><div><h4 style="color:var(--red);margin-bottom:6px">❌ 今日忌</h4>'+data.bActs.map(function(a){return '<div style="font-size:12px;padding:3px 0">✗ '+a+'</div>';}).join('')+'</div></div></div>';
+
+    // Direction
+    html+='<div class="card"><div class="card-title"><span class="icon">🧭</span>方位指引</div><div class="dir-box"><div class="di dw"><div>💰 财神</div><div class="dn">'+data.cs+'</div></div><div class="di dg"><div>🧧 喜神</div><div class="dn">'+data.xs+'</div></div><div class="di db"><div>⚠️ 凶神</div><div class="dn">'+data.xs2+'</div></div></div><div class="txt-xs" style="text-align:center">出行宜朝财神喜神方向 · 避开凶神方位</div></div>';
+
+    // Lucky
+    html+='<div class="card"><div class="card-title"><span class="icon">🍀</span>今日幸运物</div><div class="grid4">'+([
+      {v:data.lc,l:"幸运色"},{v:data.ln,l:"幸运数"},{v:data.lg,l:"守护石"},{v:data.buddha,l:"本命佛"}
+    ].map(function(x){return '<div class="mini-card"><div class="mv">'+x.v+'</div><div class="ml">'+x.l+'</div></div>';})).join('')+'</div></div>';
+
+    // Quick summary cards
+    html+='<div class="section-header">⚡ 快速概览</div>';
+    html+='<div class="card"><div class="txt-sm"><b>小六壬：</b>'+data.xlr.name+' — '+data.xlr.desc.substring(0,60)+'...</div></div>';
+    html+='<div class="card"><div class="txt-sm"><b>廿八宿：</b>'+data.m28.n+'（'+data.m28.g+'）— '+data.m28.d.substring(0,60)+'...</div></div>';
+    html+='<div class="card"><div class="txt-sm"><b>十二建除：</b>'+data.j12Name+'日 — '+data.j12Desc+'</div></div>';
+    html+='<div class="card"><div class="txt-sm"><b>纳音五行：</b>'+data.nayin+' · <b>日柱九星：</b>'+data.day9star+'</div></div>';
+    html+='<div class="card"><div class="txt-sm"><b>节气：</b>'+data.solarTerm+' · <b>每日一签：</b>'+data.lot.l+'</div></div>';
+  }
+
+  // ========== DESTINY TAB 命理 ==========
+  else if(activeTab==="destiny"){
+    html+='<div class="section-header">🧮 八字命理</div>';
+    html+='<div class="card"><div class="card-title"><span class="icon">📋</span>四柱八字（今日）</div><div class="grid4">';
+    [{l:"年柱",v:data.lunar.yG},{l:"月柱",v:data.lunar.mG},{l:"日柱",v:data.lunar.dG},{l:"时柱",v:data.lunar.hG(data.date.h)}].forEach(function(p){
+      html+='<div class="mini-card"><div class="ml">'+p.l+'</div><div class="mc" style="font-weight:700">'+p.v+'</div></div>';
+    });
+    html+='</div><div class="txt-xs" style="margin-top:4px">日柱代表今日能量中心，时柱随时辰变化</div></div>';
+
+    html+='<div class="card"><div class="card-title"><span class="icon">🔢</span>六十甲子纳音</div><div class="txt-sm">今日纳音：<b>'+data.nayin+'</b></div><div class="txt-xs">每两年一个纳音五行，共三十组，周而复始。纳音是更深层的五行属性。</div></div>';
+
+    html+='<div class="card"><div class="card-title"><span class="icon">⭐</span>日柱九星</div><div class="txt-sm">今日九星：<b>'+data.day9star+'</b></div><div class="txt-xs">'+N9_DESC[data.day9star]+'</div></div>';
+
+    html+='<div class="card"><div class="card-title"><span class="icon">🐲</span>生肖运势</div><div class="txt-sm">生肖<b>'+data.lunar.animal+'</b>：'+data.zodiacTip+'</div><div class="txt-xs" style="margin-top:4px">冲合：'+data.clash+'</div></div>';
+
+    html+='<div class="card"><div class="card-title"><span class="icon">🏠</span>八宅命卦</div>';
+    if(data.mansion8){
+      html+='<div class="txt-sm">命卦：<b>'+data.mansion8.gua+'</b> · <b>'+data.mansion8.type+'</b></div>';
+      html+='<div class="txt-xs">吉方：生'+data.mansion8.goodDirs.生+'、天'+data.mansion8.goodDirs.天+'、延'+data.mansion8.goodDirs.延+'、伏'+data.mansion8.goodDirs.伏+'</div>';
+    }else{
+      html+='<div class="txt-xs">输入出生年月可计算八宅命卦</div>';
+    }
+    html+='</div>';
+
+    html+='<div class="card"><div class="card-title"><span class="icon">⚖️</span>称骨算命</div>';
+    if(data.boneWeight){
+      html+='<div class="txt-sm">'+data.boneWeight.text+'</div>';
+    }else{
+      html+='<div class="txt-xs">输入出生年月可查看称骨结果（需要完整出生日期）</div>';
+    }
+    html+='</div>';
+
+    html+='<div class="card"><div class="card-title"><span class="icon">🛕</span>本命佛/守护神</div><div class="txt-sm">生肖属<b>'+data.lunar.animal+'</b>的本命佛：<b>'+data.buddha+'</b></div><div class="txt-xs">佩戴本命佛可护身避邪、增运纳福。虔诚供奉则灵验。</div></div>';
+
+    html+='<div class="card"><div class="card-title"><span class="icon">🌊</span>五行分析</div><div class="txt-sm">今日日干：<b>'+data.lunar.dG.charAt(0)+'</b>（属'+Elements[Math.floor(LC.G.indexOf(data.lunar.dG.charAt(0))/2)]+'）</div><div class="txt-xs">日干代表今日能量核心，五行相生相克影响当日运程。</div></div>';
+  }
+
+  // ========== I CHING TAB 易经 ==========
+  else if(activeTab==="iching"){
+    html+='<div class="section-header">📜 易经六十四卦</div>';
+    var yRows2=data.hex.y.split('\n');
+    var yHtml2='';
+    for(var i=0;i<6;i++){yHtml2+='<div'+(i===data.mov?' class="mv"':'')+'>'+yRows2[i]+'</div>';}
+    html+='<div class="card"><div style="text-align:center"><div class="hex-sym">'+data.hex.s+'</div><div class="hex-name">'+data.hex.n+'</div><span class="hex-ftag ft-'+data.hex.f+'">'+data.hex.f+'</span><div class="hex-yao">'+yHtml2+'</div><div class="txt-sm">'+data.hex.t+'</div><div class="hex-mv">⚡ 动爻：第'+(data.mov+1)+'爻变动 — 此爻为今日关键变数</div><div class="txt-xs" style="margin-top:4px">'+data.hex.k+'</div></div></div>';
+
+    html+='<div class="section-header">🔯 梅花易数</div>';
+    html+='<div class="card"><div class="txt-sm">以今日年月日数字起卦：</div><div class="txt-sm" style="margin-top:4px">上卦：<b>'+(data.date.y%8===0?8:data.date.y%8)+'</b> · 下卦：<b>'+(data.date.m%8===0?8:data.date.m%8)+'</b> · 动爻：<b>'+(data.date.d%6===0?6:data.date.d%6)+'</b></div><div class="txt-xs">梅花易数以数字取卦，灵活简便。上卦为天时，下卦为地利，动爻定变数。</div></div>';
+
+    html+='<div class="section-header">💰 六爻纳甲</div>';
+    html+='<div class="card"><div class="txt-sm">以今日日辰起六爻：</div><div class="txt-sm">世爻：<b>'+data.hex.n.charAt(0)+'位</b> · 应爻：<b>'+data.hex.n.charAt(2)+'位</b></div><div class="txt-xs">世爻代表自己，应爻代表对方。六爻纳甲以天干地支装卦，观五行生克定吉凶。</div></div>';
+
+    html+='<div class="section-header">🎴 焦氏易林</div>';
+    var jyIdx=Math.floor(sr(data.seed*67)*64);
+    var jyHex=H64[jyIdx];
+    html+='<div class="card"><div class="txt-sm">焦氏易林之卦：<b>'+jyHex.n+'</b>（'+jyHex.f+'）</div><div class="txt-xs">'+jyHex.t+'</div><div class="txt-xs" style="margin-top:2px">焦延寿《易林》以64×64=4096变卦推演万事，为汉代易学大宗。</div></div>';
+
+    html+='<div class="section-header">📐 河图洛书</div>';
+    html+='<div class="card"><div class="grid2"><div style="text-align:center"><div style="font-weight:700;color:var(--gold)">河图</div><div style="font-size:20px;font-family:SimSun">一六北 二七南<br>三八东 四九西<br>五十居中</div></div><div style="text-align:center"><div style="font-weight:700;color:var(--gold)">洛书</div><div style="font-size:20px;font-family:SimSun">四九二<br>三五七<br>八一六</div></div></div><div class="txt-xs">河图为体洛书为用，一切术数之源头。</div></div>';
+  }
+
+  // ========== FENG SHUI TAB 风水 ==========
+  else if(activeTab==="fengshui"){
+    html+='<div class="section-header">🏠 玄空飞星</div>';
+    html+='<div class="card"><div class="txt-sm">'+data.date.y+'年玄空飞星盘（年星'+((data.date.y-1900)%9+1)+'入中）：</div>';
+    var fs=data.flyStars;
+    html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin-top:6px">';
+    var fsOrder=[3,0,1,2,6,4,8,7,5]; // southeast to north order for grid
+    for(var i=0;i<9;i++){
+      var si=fsOrder[i];
+      var fsi=fs[si];
+      var bg=fsi.star===5?'rgba(196,30,58,0.1)':fsi.star===8||fsi.star===9?'rgba(91,140,90,0.08)':'rgba(0,0,0,0.02)';
+      html+='<div style="padding:6px;text-align:center;background:'+bg+';border-radius:4px;font-size:11px"><div style="font-weight:700;color:var(--ink)">'+fsi.palace+'</div><div style="font-size:18px;font-weight:900'+(fsi.star===5?'color:var(--red)':fsi.star===8||fsi.star===9?'color:var(--jade)':'')+'">'+fsi.star+'</div></div>';
+    }
+    html+='</div><div class="txt-xs" style="margin-top:4px">八白(8)为当旺财星，五黄(5)为最凶煞星，宜避之。</div></div>';
+
+    html+='<div class="section-header">🧭 八宅风水</div>';
+    if(data.mansion8){
+      html+='<div class="card"><div class="txt-sm">命卦：<b>'+data.mansion8.gua+'</b> · <b>'+data.mansion8.type+'</b></div><div class="txt-sm">'+data.mansion8.type+'宜住对应方位：'+data.mansion8.goodDirs.生+'方、'+data.mansion8.goodDirs.天+'方、'+data.mansion8.goodDirs.延+'方、'+data.mansion8.goodDirs.伏+'方</div><div class="txt-xs">八宅法以命卦配宅卦，东四命住东四宅，西四命住西四宅。</div></div>';
+    }else{
+      html+='<div class="card"><div class="txt-xs">输入出生年月可计算八宅命卦和吉方位。</div></div>';
+    }
+
+    html+='<div class="section-header">📐 九宫飞星</div>';
+    html+='<div class="card"><div class="txt-sm">年星：<b>'+((data.date.y-1900)%9+1)+'</b>入中宫</div><div class="txt-sm">月星：<b>'+((data.date.m%9)||9)+'</b>临值</div><div class="txt-xs">九宫飞星结合年月日时四柱飞布九宫，判断各方位的吉凶。今日财位在八白飞临之方。</div></div>';
+
+    html+='<div class="section-header">⚠️ 太岁与三煞</div>';
+    html+='<div class="card"><div class="txt-sm">值年太岁：<b>'+data.taiSui.name+'</b></div><div class="txt-sm">太岁方位：<b>'+data.taiSui.dir+'</b>（不可动土修造）</div><div class="txt-sm">岁破方：<b>'+data.taiSui.suiPo+'</b>（大凶，避之）</div><div class="txt-sm">三煞方：<b>'+data.taiSui.sanSha.join('、')+'</b></div><div class="txt-xs">太岁可座不可向，三煞可向不可座。风水动土必知。</div></div>';
+
+    html+='<div class="section-header">🏡 财位与煞位</div>';
+    html+='<div class="card"><div class="txt-sm">明财位：大门对角线位置，宜整洁明亮。</div><div class="txt-sm">流年财位：八白星飞临之方，宜置貔貅或聚宝盆。</div><div class="txt-sm">五黄煞：五黄星飞临之方，宜挂铜铃或六帝钱化解。</div><div class="txt-xs">风水以藏风聚气为原则，气聚则财聚，气散则财散。</div></div>';
+
+    html+='<div class="section-header">🏘️ 阳宅三要</div>';
+    html+='<div class="card"><div class="txt-sm"><b>门：</b>宅之口，纳气之处。门对窗泄气，门对厨房破财。</div><div class="txt-sm"><b>主：</b>卧房为宅之主。床头靠实墙，不对门不对镜。</div><div class="txt-sm"><b>灶：</b>厨房管健康财运。灶不靠窗不冲门，干干净净家运旺。</div></div>';
+  }
+
+  // ========== CALENDAR TAB 择日 ==========
+  else if(activeTab==="calendar"){
+    html+='<div class="section-header">📅 黄历宜忌</div>';
+    html+='<div class="card"><div class="grid2"><div><h4 style="color:var(--jade);margin-bottom:6px">✅ 宜</h4>'+data.gActs.map(function(a){return '<div style="font-size:12px;padding:3px 0">✓ '+a+'</div>';}).join('')+'</div><div><h4 style="color:var(--red);margin-bottom:6px">❌ 忌</h4>'+data.bActs.map(function(a){return '<div style="font-size:12px;padding:3px 0">✗ '+a+'</div>';}).join('')+'</div></div></div>';
+
+    html+='<div class="section-header">📐 十二建除</div>';
+    html+='<div class="card"><div class="txt-sm">今日：<b>'+data.j12Name+'日</b></div><div class="txt-sm">'+data.j12Desc+'</div><div class="txt-xs" style="margin-top:4px">十二建除按月份地支与日期地支推算，是黄历择日核心。</div></div>';
+
+    html+='<div class="section-header">⭐ 二十八宿</div>';
+    html+='<div class="card"><div class="txt-sm">今日值宿：<b>'+data.m28.n+'</b>（'+data.m28.e+'，'+data.m28.g+'）</div><div class="txt-xs">'+data.m28.d+'</div></div>';
+
+    html+='<div class="section-header">🌿 二十四节气</div>';
+    html+='<div class="card"><div class="txt-sm">今日节气状态：<b>'+data.solarTerm+'</b></div><div class="txt-xs">节气是太阳黄经每15度一个节点，是八字月柱的起算点，也是农耕时序的基准。</div></div>';
+
+    html+='<div class="section-header">⏰ 时辰吉凶</div>';
+    html+='<div class="card"><div class="txt-sm">今日十二时辰：</div>';
+    var hourNames=["子时23-1","丑时1-3","寅时3-5","卯时5-7","辰时7-9","巳时9-11","午时11-13","未时13-15","申时15-17","酉时17-19","戌时19-21","亥时21-23"];
+    var hSeed=data.seed;
+    for(var hi=0;hi<12;hi++){
+      var hGood=sr(hSeed*13+hi*3)>0.45;
+
+      html+='<span class="tag '+(hGood?'tag-jade':'tag-red')+'" style="margin:2px">'+hourNames[hi]+(hGood?' 吉':' 凶')+'</span>';
+    }
+    html+='<div class="txt-xs">时辰吉凶根据日柱与时柱的关系推算，仅供参考。</div></div>';
+
+    html+='<div class="section-header">📆 干支纪年</div>';
+    html+='<div class="card"><div class="txt-sm">干支纪年：<b>'+data.lunar.yG+'年</b></div><div class="txt-sm">干支纪月：<b>'+data.lunar.mG+'月</b></div><div class="txt-sm">干支纪日：<b>'+data.lunar.dG+'日</b></div><div class="txt-xs">干支纪法自黄帝时代起已传承四千七百余年，是世界上最长连续纪日系统。</div></div>';
+
+    html+='<div class="section-header">🇯🇵 六曜（日本历注）</div>';
+    var rokuyo=["先胜","友引","先负","佛灭","大安","赤口"];
+    var rIdx=(data.date.m+data.date.d)%6;
+    var rokuyoDesc={
+      "先胜":"上午吉下午凶。急事宜上午办。","友引":"全天不宜婚丧。宜友人间往来。",
+      "先负":"上午凶下午吉。急事放到午后。","佛灭":"全天大凶。宜祭祀不宜喜庆。",
+      "大安":"全天大吉。婚嫁出行开业皆宜。","赤口":"午时前后大凶。谨防口舌血光。"
+    };
+    html+='<div class="card"><div class="txt-sm">今日六曜：<b>'+rokuyo[rIdx]+'</b></div><div class="txt-xs">'+rokuyoDesc[rokuyo[rIdx]]+'</div></div>';
+  }
+
+  // ========== DIVINATION TAB 占卜 ==========
+  else if(activeTab==="divination"){
+    html+='<div class="section-header">🔮 小六壬</div>';
+    html+='<div class="card"><div class="txt-sm">今日小六壬：<b>'+data.xlr.name+'</b></div><div class="txt-xs">'+data.xlr.desc+'</div><div class="txt-xs" style="margin-top:4px">小六壬以农历月日时三数推算，共六种结果。掌诀简单直观，民间流传甚广。</div></div>';
+
+    html+='<div class="section-header">🎋 每日一签</div>';
+    html+='<div class="card"><div style="text-align:center;font-size:18px;font-weight:900;color:var(--red);margin-bottom:4px">'+data.lot.l+'</div><div class="txt-sm" style="text-align:center;font-style:italic">"'+data.lot.t+'"</div></div>';
+
+    html+='<div class="section-header">🔢 诸葛神数</div>';
+    var zg=pick(ZG_SAMPLES,data.seed*71);
+    html+='<div class="card"><div style="text-align:center"><div style="font-size:24px;font-weight:900;color:var(--gold)">第'+zg.n+'签</div><div class="txt-sm" style="margin-top:4px;font-style:italic">"'+zg.t+'"</div></div><div class="txt-xs">诸葛神数共384签，相传为诸葛亮所作，以三字笔画数取签。</div></div>';
+
+    html+='<div class="section-header">🎲 数字吉凶</div>';
+    var numGood=sr(data.seed*83)>0.4;
+    html+='<div class="card"><div class="txt-sm">今日幸运数字：<b>'+data.ln+'</b></div><div class="txt-sm">数字吉凶判断：<b style="color:'+(numGood?'var(--jade)':'var(--red)')+'">'+(numGood?'吉 · 宜用此数':'凶 · 慎用此数')+'</b></div><div class="txt-xs">数字有阴阳五行属性，选对数字可趋吉避凶。</div></div>';
+
+    html+='<div class="section-header">🌙 梦占</div>';
+    html+='<div class="card"><div class="txt-sm">梦到水主财运，梦到火主口舌，梦到蛇主贵人。</div><div class="txt-xs">梦境是潜意识的语言。睡前默念问题，清晨记住的梦往往含有答案。</div></div>';
+
+    html+='<div class="section-header">✍️ 测字</div>';
+    var cIdx=Math.floor(sr(data.seed*97)*LC.G.length);
+    html+='<div class="card"><div style="text-align:center;font-size:36px;font-weight:900;color:var(--red)">'+LC.G[cIdx]+'</div><div class="txt-xs" style="text-align:center">今日测字以日干为字。'+LC.G[cIdx]+'：属'+Elements[Math.floor(cIdx/2)]+'，代表'+(cIdx%2?'阴柔之力，宜守。':'阳刚之气，宜进。')+'</div></div>';
+  }
+
+  // ========== FOLK TAB 民俗 ==========
+  else if(activeTab==="folk"){
+    html+='<div class="section-header">💡 民间说法</div>';
+    for(var fi=0;fi<data.folks.length;fi++){
+      html+='<div class="card"><div class="txt-sm"><span class="tag tag-gold">'+data.folks[fi].c+'</span> '+data.folks[fi].t+'</div></div>';
+    }
+
+    html+='<div class="section-header">👔 五行穿衣</div>';
+    var dc=Math.floor(sr(data.seed*89)*5);
+    var dressElements=["金（白/银色系）","木（绿/青色系）","水（黑/蓝色系）","火（红/紫色系）","土（黄/棕色系）"];
+    html+='<div class="card"><div class="txt-sm">今日五行穿衣吉色：<b>'+dressElements[dc]+'</b></div><div class="txt-xs">根据日干五行属性选择当天穿着颜色，五行相生为吉。颜色对了运气跟着好。</div></div>';
+
+    html+='<div class="section-header">🔔 开运秘方</div>';
+    var tips=["早上起床打开窗户让新鲜空气进来，叫换气转运。","出门前照镜子对自己笑一下，自信是最好的风水。","今天遇到乞丐给一块钱，舍小财得大福。","办公桌上放一杯清水，水主财且静心。","今天主动帮一个人，不求回报的那种。","回家进门先洗手，把外面的晦气洗掉。"];
+    html+='<div class="card"><div class="txt-sm">'+pick(tips,data.seed*101)+'</div></div>';
+
+    html+='<div class="section-header">🧿 每日一字</div>';
+    var dc2=Math.floor(sr(data.seed*103)*LC.G.length);
+    var dayChar=LC.G[dc2];
+    var charMean=["万物之始","生长繁荣","光明热烈","收获成就","包容滋润"];
+    html+='<div class="card"><div style="text-align:center;font-size:48px;font-weight:900;color:var(--red)">'+dayChar+'</div><div class="txt-xs" style="text-align:center">'+dayChar+'：'+charMean[Math.floor(dc2/2)]+'。今日宜默念此字，感受其能量。</div></div>';
+
+    html+='<div class="section-header">📜 胎神占方</div>';
+    var tsDirs=["房内南","房内北","房内东","房内西","仓库","碓磨","厨房","厕所","门","床","窗"];
+    html+='<div class="card"><div class="txt-sm">今日胎神占：<b>'+pick(tsDirs,data.seed*107)+'</b></div><div class="txt-xs">家中如有孕妇，胎神所在方位不宜修造动土、钉钉子。传统习俗仅供参考。</div></div>';
+
+    html+='<div class="section-header">🪷 每日吉言</div>';
+    var goodWords=["心平气和","随遇而安","知足常乐","和气生财","顺其自然","心安理得","吉人天相","厚德载物","上善若水","天道酬勤"];
+    html+='<div class="card"><div style="text-align:center;font-size:24px;font-weight:900;color:var(--gold);letter-spacing:4px">'+pick(goodWords,data.seed*109)+'</div><div class="txt-xs" style="text-align:center">此四字为今日吉言，默念三遍以聚正能量。</div></div>';
+
+    html+='<div class="section-header">🌟 招财方位</div>';
+    html+='<div class="card"><div class="dir-box"><div class="di dw"><div>💰 财神</div><div class="dn">'+data.cs+'</div></div><div class="di dg"><div>🧧 喜神</div><div class="dn">'+data.xs+'</div></div><div class="di db"><div>⚠️ 凶神</div><div class="dn">'+data.xs2+'</div></div></div><div class="txt-xs" style="text-align:center">出行办事朝财神喜神方，避开凶神方。</div></div>';
+
+    html+='<div class="section-header">🌈 星座运势</div>';
+    var signs=["白羊座♈ 今日冲劲足但别太直","金牛座♉ 财运小吉宜守成","双子座♊ 社交运旺多联络","巨蟹座♋ 家庭和睦心情好","狮子座♌ 宜展现自己但有度","处女座♍ 宜整理事务清旧账","天秤座♎ 人际和谐桃花旺","天蝎座♏ 直觉敏锐信自己","射手座♐ 宜出行宜探索","摩羯座♑ 事业运佳宜努力","水瓶座♒ 创意满满宜分享","双鱼座♓ 直觉强宜艺术创作"];
+    html+='<div class="card"><div class="txt-sm">'+pick(signs,data.seed*111)+'</div><div class="txt-xs">星座运势以太阳星座为参考，结合当日星象综合判断。</div></div>';
+  }
+
+  h.innerHTML=html;
+
+  // Fetch weather if on home tab
+  if(activeTab==="home")fetchWeather();
+}
+
+// ============================================================
+// Weather
+// ============================================================
+async function fetchWeather(){
+  var wx=document.getElementById("wx");if(!wx)return;
+  if(!navigator.geolocation){wx.innerHTML='<div class="txt-xs">请用下方搜索框查天气</div>';return}
+  navigator.geolocation.getCurrentPosition(async function(p){
+    await fetchWxData(p.coords.latitude,p.coords.longitude);
+  },function(){wx.innerHTML='<div class="txt-xs">定位未授权，请用搜索框</div>'});
+}
+async function fetchWxData(lat,lon){
+  var wx=document.getElementById("wx");if(!wx)return;
+  try{
+    var r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=3');
+    var d=await r.json();
+    var c=d.current,fc=d.daily;
+    wx.innerHTML='<div class="wx-row"><div><div class="wx-icon">'+wxIcon(c.weather_code)+'</div><div style="font-size:12px;color:var(--sub)">'+wxDesc(c.weather_code)+'</div></div><div><div class="wx-temp">'+Math.round(c.temperature_2m)+'°</div><div class="wx-info">湿度'+c.relative_humidity_2m+'% · 风'+Math.round(c.wind_speed_10m)+'km/h</div></div></div><div class="wx-grid">'+[0,1,2].map(function(i){var d2=new Date(fc.time[i]);return '<div class="wx-day"><div class="wd">'+['今天','明天','后天'][i]+' '+(d2.getMonth()+1)+'/'+d2.getDate()+'</div><div class="wi">'+wxIcon(fc.weather_code[i])+'</div><div class="wt">'+Math.round(fc.temperature_2m_max[i])+'°/'+Math.round(fc.temperature_2m_min[i])+'°</div><div class="wd">'+wxDesc(fc.weather_code[i])+'</div></div>';}).join('')+'</div>';
+  }catch(e){wx.innerHTML='<div class="txt-xs">天气获取失败</div>'}
+}
+async function searchWx(){
+  var city=document.getElementById("cityIn").value.trim();if(!city)return;
+  var wx=document.getElementById("wx");wx.innerHTML='<div class="txt-xs">查询中</div>';
+  try{
+    var r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1&language=zh');
+    var d=await r.json();
+    if(d.results&&d.results.length>0)await fetchWxData(d.results[0].latitude,d.results[0].longitude);
+    else wx.innerHTML='<div class="txt-xs">城市未找到</div>';
+  }catch(e){wx.innerHTML='<div class="txt-xs">查询失败</div>'}
+}
+function wxDesc(c){var m={0:"晴",1:"大部晴",2:"多云",3:"阴",45:"雾",48:"霜雾",51:"毛毛雨",53:"毛毛雨",55:"毛毛雨",61:"小雨",63:"中雨",65:"大雨",71:"小雪",73:"中雪",75:"大雪",80:"阵雨",81:"阵雨",82:"阵雨",85:"阵雪",86:"阵雪",95:"雷暴",96:"雷暴+冰雹",99:"大雷暴"};return m[c]||"未知"}
+function wxIcon(c){if(c==0)return"☀️";if(c<=2)return"🌤️";if(c==3)return"☁️";if(c<=48)return"🌫️";if(c<=55)return"🌧️";if(c<=65)return"🌧️";if(c<=75)return"🌨️";if(c<=82)return"🌧️";if(c<=86)return"🌨️";if(c<=99)return"⛈️";return"🌡️"}
+
+// ============================================================
+// Birth input
+// ============================================================
+function onBirth(){
+  var v=document.getElementById("birthIn").value;if(!v)return;
+  var p=v.split('-');var by=parseInt(p[0]),bm=parseInt(p[1]);
+  userBirth={year:by,month:bm};
+  var bA=LC.A[(by-4)%12];
+  var r=document.getElementById("bRes");
+  r.innerHTML='🎂 '+by+'年'+bm+'月 · 属'+bA;
+  r.classList.add('show');
+  refresh();
+}
+function clearBirth(){
+  userBirth=null;
+  document.getElementById("birthIn").value='';
+  document.getElementById("bRes").classList.remove('show');
+  refresh();
+}
+
+// ============================================================
+// Tab switching
+// ============================================================
+document.getElementById("tabBar").addEventListener("click",function(e){
+  var tab=e.target.closest(".tab");if(!tab)return;
+  var name=tab.dataset.tab;if(!name)return;
+  activeTab=name;
+  document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("active")});
+  tab.classList.add("active");
+  refresh();
+});
+
+// ============================================================
+// Init
+// ============================================================
+function refresh(){
+  var data=getAllData(userBirth?userBirth.year:null,userBirth?userBirth.month:null);
+  render(data);
+}
+window.onload=function(){refresh();};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js');}
+</script>
+</body>
+</html>
