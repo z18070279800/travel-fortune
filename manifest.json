@@ -2,7 +2,7 @@
   "name": "出行运势 · 每日黄历",
   "short_name": "出行运势",
   "description": "每日黄历运势，仅供娱乐参考。黄历推算、易经卦象、风水命理、民间智慧。",
-  "start_url": "/",
+  "start_url": "/travel-fortune/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f7f3eb",
